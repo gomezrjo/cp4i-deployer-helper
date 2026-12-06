@@ -10,7 +10,6 @@ spec:
   license:
     accept: true
     license: ${INST_LIC}
-    metric: PROCESSOR_VALUE_UNIT
     use: nonproduction
   mgmtClientSubjectDN: 'CN=nano-gateway-mgmt-client'
   mgmtEndpoint:

@@ -9,7 +9,6 @@ spec:
   license:
     accept: true
     license: ${INST_LIC}
-    metric: PROCESSOR_VALUE_UNIT
     use: nonproduction
   certManagerIssuer:
     name: ${DINST_NAME}-self-signed
