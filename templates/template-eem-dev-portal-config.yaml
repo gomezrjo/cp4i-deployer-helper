@@ -1,0 +1,13 @@
+spec:
+  manager:
+    apic:
+      developerPortal:
+        - organization: eem
+          endpoint: ${DEV_PORTAL_UI_URL}
+          authentication:
+            secretName: devportal-api-secret
+            key: key
+    tls:
+      trustedCertificates:
+        - certificate: ca.crt
+          secretName: devportal-ca
