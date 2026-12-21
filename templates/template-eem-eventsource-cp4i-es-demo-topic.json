@@ -3,7 +3,7 @@
     "encoding": "application/json",
     "name": "cp4i-es-demo-topic",
     "contact": "jgr@demo.cp4i.ibm.com",
-    "description": "Events for order cancellations recorded by the order management system.\n\nAn event will be emitted for every order that is cancelled.\n\nNote that no specific information about the order details is included in the event. You could use the Orders topic to identify information about the order based on the orderid field in the cancellation event.",
+    "description": "New lead registrations from the customer management system.",
     "tags": [
         "cp4i",
         "demo"

@@ -1,0 +1,4 @@
+- name: INITIATE_RECORD_TRACES
+  value: "true"
+- name: OTEL_EXPORTER_OTLP_HEADERS
+  value: authorization=Bearer ${E2EM_TOKEN}

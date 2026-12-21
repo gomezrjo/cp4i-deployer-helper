@@ -1,0 +1,10 @@
+endpoint: ${E2EM_OTEL_ENDPOINT}
+interval: 30000
+protocol: grpc
+tls:
+  trustedCertificate:
+    certificate: e2em-ca.crt
+    secretName: e2em-ca-secret
+tracesEnablement:
+  - name: kafkaRecord
+    enabled: true

@@ -4,9 +4,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-2.1.4-linux-amd64
+  displayName: ibm-integration-asset-repository-2.1.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:4bf29db2774328a763772330431165936cb6a80ea0ce06e0fa8f91568618f23f
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:df47084d6bdc79f2db59d6026a143db8933a6d3c1a841203cd01b1746736fcd9
   sourceType: grpc
   grpcPodConfig:
     nodeSelector:
