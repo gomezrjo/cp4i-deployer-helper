@@ -72,6 +72,94 @@ spec:
                     description: Expected client certificate subject DN for mTLS authentication
                       with Analytics ingestion endpoint (RFC 2253 format)
                     type: string
+                  databaseBackup:
+                    description: |-
+                      DatabaseBackup configures backups of the Analytics database. It is passed through
+                      unchanged to AnalyticsCluster.spec.databaseBackup and validated and defaulted by the
+                      apiconnect-operator (same schema as APIConnectCluster.spec.analytics.databaseBackup).
+                      Remove to disable backups; running Analytics pods are not disturbed.
+                    properties:
+                      backupCerts:
+                        description: |-
+                          Certificates that are used for TLS communication between Analytics and backup server. Only supported for S3 backups.
+                          For more info: https://ibm.biz/BdPJj6
+                        type: string
+                      backups3URIStyle:
+                        description: |-
+                          This supports either host or path. Default is host. Only supported for s3 backups.
+                          For more info: https://ibm.biz/BdPJj6
+                        enum:
+                        - host
+                        - path
+                        type: string
+                      chunkSize:
+                        description: |-
+                          Large files can be stored as chunks when the snapshot is created. This setting specifies the size of the chunks as GB, MB, or KB. Default is 1GB.
+                          This field is required if configuring backups.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: string
+                      credentials:
+                        description: |-
+                          The name of the kubernetes secret that contains the credentials created for Analytics backup in S3.
+                          This field is required if configuring backups.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: string
+                      enableCompression:
+                        description: |-
+                          Enable or disable storing metadata files in compressed format.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: boolean
+                      enableServerSideEncryption:
+                        description: |-
+                          Enable or disable encryption of analytics backup files on the server side using AES256.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: boolean
+                      enabled:
+                        description: Enable or disable backups and the warehouse microservice.
+                        type: boolean
+                      host:
+                        description: |-
+                          The S3 endpoint with the corresponding S3 region in the format s3.s3region.s3domain. For example: 's3.eu-gb.cloud-object-storage.appdomain.cloud'.
+                          This field is required if configuring backups.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: string
+                      path:
+                        description: |-
+                          Combination of the S3 bucket and the base path within the bucket, using the format: bucket_name/path. For example: 'my-s3-bucket/apic-analytics-backups'.
+                          This field is required if configuring backups.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: string
+                      port:
+                        description: |-
+                          This is the port for the protocol to connect to the host. There is no default.
+                          Set if necessary for your host.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        type: integer
+                      protocol:
+                        description: |-
+                          Choose the protocol (sftp or objstore) you wish to use to communicate with your remote backup endpoint. There is no default.
+                          This field MUST be set to sftp or objstore to configure backups.
+                          For more info, see: https://ibm.biz/BdPJj6
+                        enum:
+                        - objstore
+                        - sftp
+                        - local
+                        type: string
+                      schedule:
+                        description: |-
+                          The schedule in cron format that determines how often backups will be invoked automatically. Default is '30 1 * * *' (everyday at 1:30 AM)
+                          This field is required if configuring backups.
+                          For more info, see: https://ibm.biz/BdPJj6.
+                        type: string
+                      scope:
+                        description: Scope of what is included in backups; "all" will
+                          include all API event records while "default" includes only
+                          summarized long-term data.
+                        enum:
+                        - default
+                        - all
+                        type: string
+                    type: object
                   offloadConfigRef:
                     description: |-
                       OffloadConfigRef routes the collector to a user-supplied ConfigMap and/or Secrets.
@@ -89,6 +177,37 @@ spec:
                           type: string
                         type: array
                     type: object
+                  profile:
+                    description: |-
+                      Profile is the AnalyticsCluster profile (an API Connect analytics profile), set
+                      independently of spec.profile; analytics-proxy and analytics-ui follow its node
+                      count. When unset, Analytics is sized as before. The c1 profiles run only with
+                      Analytics disabled.
+                    enum:
+                    - n1xc1.m16
+                    - n1xc2.m16
+                    - n1xc4.m32
+                    - n1xc6.m48
+                    - n3xc1.m16
+                    - n3xc4.m32
+                    - n3xc6.m48
+                    - n3xc8.m64
+                    - n3xc10.m96
+                    - n3xc12.m128
+                    type: string
+                  proxyTrustedCASecrets:
+                    description: |-
+                      ProxyTrustedCASecrets lists Secrets (same namespace) whose CA certificates (key ca.crt,
+                      falling back to tls.crt) are added to the trust bundle that analytics-proxy loads through
+                      NODE_EXTRA_CA_CERTS, so calls from analytics-proxy no longer fail with "unable to get
+                      issuer certificate". Each Secret must contain the root CA (a self-signed CA certificate);
+                      an intermediate CA alone does not work, because Node.js needs a trust anchor to build the
+                      chain. Include the intermediates too if the server does not send them. Takes effect with
+                      or without customIngressCertificate, and on OpenShift and plain Kubernetes; it applies
+                      only when enableAnalytics is true.
+                    items:
+                      type: string
+                    type: array
                 type: object
               analyticsStorage:
                 description: Analytics storage configuration
@@ -188,6 +307,14 @@ spec:
               enableDevPortal:
                 description: Enable DevPortal subsystem (disabled by default)
                 type: boolean
+              gatewayClassName:
+                description: |-
+                  GatewayClassName is the Gateway API GatewayClass used for the IDIG Gateway and for the
+                  generated Analytics, DevPortal and NanoGateway endpoints on non-OpenShift clusters.
+                  If not set, the operator uses the "envoy" GatewayClass when present; otherwise it uses the
+                  single GatewayClass handled by Envoy Gateway. If several such classes exist, set this field.
+                  Ignored on OpenShift.
+                type: string
               groupName:
                 description: Group name for the IDIG cluster
                 type: string
@@ -3609,6 +3736,14 @@ rules:
   - update
   - watch
 - apiGroups:
+  - cert-manager.io
+  resources:
+  - certificates/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
   - events.k8s.io
   resources:
   - events
@@ -3840,6 +3975,7 @@ rules:
   - idig.datapower.ibm.com
   resources:
   - idigruntimeconfigs
+  - idigruntimes
   verbs:
   - create
   - get
@@ -4080,7 +4216,7 @@ spec:
           value: idig
         - name: ENABLE_WEBHOOKS
           value: "true"
-        image: ${IDIG_IMG_REGISTRY}/idig-operator:op.1.0.1.g.a00e6ff.b.master.n.524
+        image: icr.io/cpopen/idig-operator@sha256:74fa64e4ec367c81c1c6770724474336738b369888fe33ed8574447a7b132392
         imagePullPolicy: Always
         livenessProbe:
           httpGet:
@@ -4119,7 +4255,7 @@ spec:
           name: cert
           readOnly: true
       imagePullSecrets:
-      - name: idig-registry-secret
+      - name: ibm-entitlement-key
       initContainers:
       - args:
         - webhook-delete
@@ -4139,7 +4275,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: ${IDIG_IMG_REGISTRY}/idig-operator:op.1.0.1.g.a00e6ff.b.master.n.524
+        image: icr.io/cpopen/idig-operator@sha256:74fa64e4ec367c81c1c6770724474336738b369888fe33ed8574447a7b132392
         imagePullPolicy: Always
         name: webhook-delete
         resources:
@@ -4171,7 +4307,7 @@ spec:
           value: idig-operator-mutating-webhook-configuration
         - name: VALIDATING_WEBHOOK
           value: idig-operator-validating-webhook-configuration
-        image: ${IDIG_IMG_REGISTRY}/idig-operator:op.1.0.1.g.a00e6ff.b.master.n.524
+        image: icr.io/cpopen/idig-operator@sha256:74fa64e4ec367c81c1c6770724474336738b369888fe33ed8574447a7b132392
         imagePullPolicy: Always
         name: webhook-init
         resources:

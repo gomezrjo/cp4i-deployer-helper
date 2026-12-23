@@ -168,6 +168,11 @@ metadata:
     app.kubernetes.io/part-of: valkey-operator
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       name: valkey-operator
@@ -180,14 +185,14 @@ spec:
     spec:
       automountServiceAccountToken: true
       imagePullSecrets:
-        - name: idig-registry-secret
+        - name: ibm-entitlement-key
       securityContext:
         {}
       containers:
       - name: "valkey-operator"
         securityContext:
           {}
-        image: "${IDIG_IMG_REGISTRY}/valkey-operator:1.0.0"
+        image: "cp.icr.io/cp/idig/valkey-operator:1.1.0@sha256:636072a81651038c77a4138c2e92339ae59613af84ebbbefe9cafa75df56de61"
         imagePullPolicy: Always
         livenessProbe:
           httpGet:
@@ -213,7 +218,7 @@ spec:
           protocol: TCP
         env:
         - name: OPERATOR_IMAGE
-          value: "${IDIG_IMG_REGISTRY}/valkey-operator:1.0.0"
+          value: cp.icr.io/cp/idig/valkey-operator:1.1.0@sha256:636072a81651038c77a4138c2e92339ae59613af84ebbbefe9cafa75df56de61
         - name: ENABLE_WEBHOOKS
           value: "false"
         - name: POD_NAME
