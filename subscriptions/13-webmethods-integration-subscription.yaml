@@ -1,0 +1,10 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-webmethods-integration
+  namespace: ${NS_NAME}
+spec:
+  channel: ${SUB_VER}
+  name: ibm-webmethods-integration
+  source: ibm-webmethods-integration-catalog
+  sourceNamespace: openshift-marketplace
