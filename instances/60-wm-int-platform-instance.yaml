@@ -1,0 +1,93 @@
+apiVersion: webmethods.ibm.com/v1beta1
+kind: WebMethodsIntegration
+metadata:
+  name: ${INST_NAME}
+spec:
+  api:
+    enabled: true
+    replicas: 1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+      requests:
+        cpu: '1'
+        memory: 1Gi
+  datastores:
+    postgresql:
+      replicas: 1
+      resources:
+        limits:
+          cpu: '2'
+          memory: 4Gi
+        requests:
+          cpu: '2'
+          memory: 4Gi
+      storageSize: 30Gi
+    valkey:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 512Mi
+        requests:
+          cpu: 500m
+          memory: 512Mi
+      storageSize: 10Gi
+    storageClass: ${OCP_BLOCK_STORAGE}
+  drt:
+    enabled: true
+    resources:
+      limits:
+        cpu: '1'
+        memory: 8Gi
+      requests:
+        cpu: '1'
+        memory: 8Gi
+  git:
+    enabled: true
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+      requests:
+        cpu: '1'
+        memory: 1Gi
+    storageSize: 30Gi
+  ico:
+    enabled: true
+    replicas: 1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 2Gi
+      requests:
+        cpu: '1'
+        memory: 2Gi
+  icoDbJob:
+    enabled: true
+  license:
+    accept: true
+    license: ${INST_LIC}
+    metric: VIRTUAL_PROCESSOR_CORE
+    use: IntegrationSoftwareNonProduction
+  nginx:
+    enabled: true
+    replicas: 1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+      requests:
+        cpu: '1'
+        memory: 1Gi
+  um:
+    enabled: true
+    resources:
+      limits:
+        cpu: '1'
+        memory: 2Gi
+      requests:
+        cpu: '1'
+        memory: 2Gi
+    storageSize: 10Gi
+  version: '${INST_VER}'
