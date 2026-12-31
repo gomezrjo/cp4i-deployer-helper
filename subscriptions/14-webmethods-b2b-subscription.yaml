@@ -1,0 +1,10 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-b2b
+  namespace: ${NS_NAME}
+spec:
+  channel: ${SUB_VER}
+  name: ibm-b2b
+  source: ibm-b2b-catalog
+  sourceNamespace: openshift-marketplace

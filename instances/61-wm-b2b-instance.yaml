@@ -1,0 +1,43 @@
+apiVersion: b2b.ibm.com/v1beta1
+kind: B2BInstance
+metadata:
+  name: ${INST_NAME}
+spec:
+  database:
+    managed:
+      replicas: 1
+      storage:
+        size: 10Gi
+    type: managed
+  docstore:
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+      requests:
+        cpu: 500m
+        memory: 512Mi
+  license:
+    accept: true
+    license: ${INST_LIC}
+    metric: VIRTUAL_PROCESSOR_CORE
+    use: IntegrationSoftwareNonProduction
+  runtime:
+    replicas: 1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+  ui:
+    replicas: 1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 5Gi
+      requests:
+        cpu: 500m
+        memory: 2Gi
+  version: '${INST_VER}'

@@ -23,9 +23,18 @@ rules:
   - apiGroups:
       - gateway.networking.k8s.io
     resources:
+      - referencegrants
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - gateway.networking.k8s.io
+    resources:
       - gatewayclasses
       - gateways
       - httproutes
+      - tlsroutes
     verbs:
       - get
       - list
@@ -38,6 +47,7 @@ rules:
       - gatewayclasses/status
       - gateways/status
       - httproutes/status
+      - tlsroutes/status
     verbs:
       - get
       - patch
@@ -149,6 +159,19 @@ rules:
       - update
       - watch
   - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - clusterroles
+      - clusterrolebindings
+    verbs:
+      - create
+      - delete
+      - get
+      - list
+      - patch
+      - update
+      - watch
+  - apiGroups:
       - autoscaling
     resources:
       - horizontalpodautoscalers
@@ -161,8 +184,18 @@ rules:
       - update
       - watch
   - apiGroups:
+      - discovery.k8s.io
+    resources:
+      - endpointslices
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
       - idig.datapower.ibm.com
     resources:
+      - agentconfigs
+      - idigoauthproviders
       - idigruntimes
       - idigruntimeconfigs
     verbs:
@@ -176,12 +209,15 @@ rules:
   - apiGroups:
       - idig.datapower.ibm.com
     resources:
+      - idigoauthproviders/finalizers
       - idigruntimes/finalizers
     verbs:
       - update
   - apiGroups:
       - idig.datapower.ibm.com
     resources:
+      - agentconfigs/status
+      - idigoauthproviders/status
       - idigruntimes/status
       - idigruntimes/scale
       - idigruntimeconfigs/status
@@ -246,7 +282,7 @@ spec:
             fieldRef:
               apiVersion: v1
               fieldPath: metadata.namespace
-        image: ${IDIG_IMG_REGISTRY}/idig-gw-operator:12.1.1.3.40-20261014154705
+        image: icr.io/cpopen/idig-gw-operator@sha256:7dfb9200d60c36203ab65f2bc8f5c6b640864575273c61ee5ada31d17fb0488c
         imagePullPolicy: Always
         name: datapower-idig-operator
         resources:
@@ -267,7 +303,7 @@ spec:
         terminationMessagePolicy: File
       dnsPolicy: ClusterFirst
       imagePullSecrets:
-      - name: idig-registry-secret
+      - name: ibm-entitlement-key
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext:

@@ -2,23 +2,117 @@ apiVersion: datapowerinteractgateway.ibm.com/v1beta1
 kind: DatapowerInteractGatewayCluster
 metadata:
   name: ${INST_NAME}
+  # annotations:
+  #   # Pulling from the IBM Container Registry (cp.icr.io): IDIG images 
+  #   # Either remove imageRegistry below, or keep it and set this annotation to force the entitled registry.
+  #   # imagePullSecrets must reference a secret holding your IBM entitlement key for cp.icr.io
+  #   #  Not needed for a private registry.
+  #   apiconnect-operator/use-entitled-registry: "true"
 spec:
   imagePullSecrets:
-    - idig-registry-secret
     - ibm-entitlement-key
-  imageRegistry: ${IDIG_IMG_REGISTRY}
-  version: 12.1.1.3
+  # Private registry: keep imageRegistry.
+  # IBM Container Registry (cp.icr.io): remove this line (or set the use-entitled-registry annotation above).
+  version: 12.1.1.4
+
+  # Deployment profile — controls resource sizing and availability settings.
+  #   dev   Minimal resource requests. Use for development and non-production deployments.
+  #   prod  High-availability configuration. Use for production deployments.
   profile: dev
+
+  # License configuration for IBM DataPower Interact Gateway
   license:
     accept: true
     use: nonproduction  # Change to "production" for production deployments
     license: "L-PAZT-LQ5TZL"
-  enableAnalytics: true
-  enableDevPortal: true
+
+  enableAnalytics: true  # Set to true to enable Analytics
+  enableDevPortal: true   # Set to true to enable DevPortal
+
+  # The base domain for all endpoints in the platform
   domain: ${STACK_HOST}
+
+  # Optional: Custom ingress certificate for IDIG Gateway HTTPRoutes (idig-api and idig-web)
+  # If not specified, cert-manager will automatically generate certificates using ingress-issuer
+  # The secret must be of type kubernetes.io/tls with tls.crt, tls.key, and ca.crt
+  # customIngressCertificate: "idig-custom-cert"
+
+  # Tenant and group configuration
   tenantName: "acme"
   groupName: "sandbox"
+
+  # Optional: pre-created secret containing watsonx credentials.
+  # If omitted, GenAI-related services are not deployed.
   watsonxSecret: "watsonx-credentials"
+
+  # Storage configuration (optional)
+  # Global storage class for all subsystems
+  # If not specified, uses cluster default storage class
   storageClassName: ${OCP_BLOCK_STORAGE}
+
+  # Analytics-specific storage configuration (optional)
+  # If not specified, defaults to 200Gi for shared storage
+  # analyticsStorage:
+  #   type: shared
+  #   shared:
+  #     volumeClaimTemplate:
+  #       storageClassName: "your-storage-class"  # Overrides global storageClassName
+  #       volumeSize: "200Gi"                     # Default: 200Gi
+
+  # Analytics-specific settings (optional)
+  # Configure analytics client authentication for the ingestion endpoint (ai.<domain>)
+  # analyticsSettings:
+  #   clientSubjectDN: "CN=analytics-ingestion-client,O=cert-manager"  # Expected client certificate subject DN for mTLS authentication (RFC 2253 format)
+  #   profile: n3xc4.m32  # Optional: the Analytics cluster profile (an API Connect analytics profile, e.g. n1xc2.m16, n3xc4.m32)
+  #   # Optional: Secrets (same namespace) trusted by analytics-proxy via NODE_EXTRA_CA_CERTS, to avoid
+  #   # "unable to get issuer certificate". Each must hold the ROOT CA (self-signed) in ca.crt or tls.crt;
+  #   # an intermediate alone is rejected. Works with or without customIngressCertificate.
+  #   proxyTrustedCASecrets:
+  #     - my-private-root-ca
+  #
+  #   # Analytics database backup (optional). Maps 1:1 to AnalyticsCluster.spec.databaseBackup.
+  #   # Enabling it creates the warehouse StatefulSet and the backup CronJobs. Take backups/restores
+  #   # on demand by creating AnalyticsBackup / AnalyticsRestore CRs in this namespace.
+  #   # The warehouse-data PVC uses the default StorageClass (150Gi); it cannot be customised here.
+  #   databaseBackup:
+  #     # Remote S3 object storage (host format: s3.<region>.<domain>)
+  #     protocol: objstore                   # objstore | sftp | local (default: objstore if host set, else local)
+  #     host: s3.us-south.cloud-object-storage.appdomain.cloud
+  #     path: my-bucket/idig-backups         # <bucket>[/<prefix>]
+  #     credentials: analytics-backup-creds  # Secret with access_key+secret_key (or username+password)
+  #     backupCerts: analytics-backup-ca     # optional Secret with ca.crt for a private CA
+  #     schedule: "0 0 * * *"                # cron, no more often than hourly
+  #     # backups3URIStyle: path             # host (default) | path
+  #
+  #     # Local backup (stored on the warehouse PVC) - host/path/credentials/schedule must be omitted:
+  #     # protocol: local
+  #
+  #   # S3 bucket reachability is verified at admission; set SKIP_VALIDATE_S3=true on the
+  #   # operator to skip that check.
+
+  # NanoGateway configuration is handled by the profile template
+  # To customize NanoGateway settings, patch the NanoGatewayCluster CR after creation
   nanoGateway:
     gatewayDomain: idig.${STACK_HOST}
+
+  # Global runtime configuration propagated to the Interact Gateway RuntimeConfig CR.
+  # +optional
+  # runtimeConfig:
+  #   # Global log level for the Interact Gateway runtime.
+  #   # Valid values: trace, debug, info, warn, error, off
+  #   logLevel: info
+  #
+  #   # Additional environment variables for fine-grained runtime tuning.
+  #   # runtimeEnv:
+  #   #   - name: RUST_LOG
+  #   #     value: "error,nanogw=debug"
+  #
+  #   # Signal selection for the analytics subsystem or external OTLP endpoints already configured by the platform.
+  #   # Only the signals per endpoint are customer-configurable; transport details
+  #   # (url, protocol, tlsClientProfile) are managed internally.
+  #   # openTelemetry:
+  #   #   endpoints:
+  #   #     - signals:
+  #   #         logs: true
+  #   #         traces: true
+  #   #         metrics: true

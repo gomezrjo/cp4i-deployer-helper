@@ -14,10 +14,10 @@ metadata:
   annotations:
 spec:
   kubernetesConfig:
-    image: "${IDIG_IMG_REGISTRY}/valkey-bundle:9.1"
+    image: cp.icr.io/cp/idig/valkey-bundle@sha256:c9108bbd504c5f5e2431056ebd9c1cce7e1511a55cd2de6c125304521029d28e
     imagePullPolicy: "Always"
     imagePullSecrets:
-      - name: idig-registry-secret
+      - name: DEFAULT_IMAGE_PULL_SECRET
     valkeySecret:
       name: "valkey-secret"
       key: "password"
@@ -45,8 +45,8 @@ spec:
     exec:
       command:
         - sh
-        - '-c'
-        - 'valkey-cli -h ${HOSTNAME} -p ${VALKEY_PORT} -a ${VALKEY_PASSWORD} --tls --cert ${VALKEY_TLS_CERT} --key ${VALKEY_TLS_CERT_KEY} --cacert ${VALKEY_TLS_CA_KEY} ping'
+        - -c
+        - valkey-cli -h ${HOSTNAME} -p ${VALKEY_PORT} -a ${VALKEY_PASSWORD} --tls --cert ${VALKEY_TLS_CERT} --key ${VALKEY_TLS_CERT_KEY} --cacert ${VALKEY_TLS_CA_KEY} ping
     failureThreshold: 3
     periodSeconds: 10
     successThreshold: 1
@@ -55,8 +55,8 @@ spec:
     exec:
       command:
         - sh
-        - '-c'
-        - 'valkey-cli -h ${HOSTNAME} -p ${VALKEY_PORT} -a ${VALKEY_PASSWORD} --tls --cert ${VALKEY_TLS_CERT} --key ${VALKEY_TLS_CERT_KEY} --cacert ${VALKEY_TLS_CA_KEY} ping'
+        - -c
+        - valkey-cli -h ${HOSTNAME} -p ${VALKEY_PORT} -a ${VALKEY_PASSWORD} --tls --cert ${VALKEY_TLS_CERT} --key ${VALKEY_TLS_CERT_KEY} --cacert ${VALKEY_TLS_CA_KEY} ping
     failureThreshold: 3
     periodSeconds: 10
     successThreshold: 1
